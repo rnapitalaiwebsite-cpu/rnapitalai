@@ -131,10 +131,11 @@ collections:
             name: greeting
             widget: object
             collapsed: true
-            hint: "A greeting picture shown under the top photos, and once as a popup. Switch it off after the holiday."
+            hint: "A greeting picture shown first in the top slideshow (or as a banner under it), and optionally once as a popup. Switch it off after the holiday."
             fields:
               - {label: Show on the website, name: show, widget: boolean, default: false}
-              - {label: Also show as a popup, name: popup, widget: boolean, default: true}
+              - {label: Show in the top slideshow (otherwise a banner under it), name: in_hero, widget: boolean, default: true}
+              - {label: Also show as a popup, name: popup, widget: boolean, default: false}
               - {label: Greeting picture (GIF, JPG or PNG), name: image, widget: image, required: false}
               - {label: Picture description, name: alt, widget: string, required: false}
           - {label: Headline, name: hero_title, widget: string}

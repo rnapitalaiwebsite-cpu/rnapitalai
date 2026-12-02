@@ -371,11 +371,6 @@ def build_home():
     clients = "".join(f"<li>{esc(c)}</li>" for c in h["clients"])
     Page.path = "/"
     slides = [x for x in (h.get("hero_slides") or []) if x.get("image")] or [{"image": h["hero_image"], "alt": h.get("hero_image_alt")}]
-    hero = '<div class="hero-slides" data-interval="6000">' + "".join(
-        img_tag(x["image"], x.get("alt"), "hero-img hero-slide" + (" is-active" if i == 0 else ""), "100vw",
-                lazy=i > 0, extra=' fetchpriority="high"' if i == 0 else ' aria-hidden="true"')
-        for i, x in enumerate(slides)) + "</div>"
-
     g = h.get("greeting") or {}
     g_src = (g.get("image") or "").strip()
     g_ok = bool(g.get("show")) and g_src and (re.match(r"^https?:", g_src) or (ROOT / "static" / g_src.lstrip("/")).is_file())
@@ -383,16 +378,26 @@ def build_home():
         print(f"  note: seasonal greeting is on but {g_src} is missing, so it is left off")
     g_alt = esc(g.get("alt") or "Season's greetings from " + SET["brand_name"])
     greeting = popup = ""
-    if g_ok:
+    in_hero = g_ok and g.get("in_hero", True)
+    if g_ok and not in_hero:
         greeting = f'<section class="season-banner" aria-label="Season\'s greeting"><img src="{asset(g_src)}" alt="{g_alt}" loading="eager"></section>'
-        if g.get("popup", True):
+    if g_ok:
+        if g.get("popup", False):
             popup = (f'<div class="season-overlay" id="seasonOverlay" role="dialog" aria-modal="true" aria-label="Season\'s greeting" data-key="rnlGreeting:{esc(g_src)}">'
                      f'<div class="season-modal"><button class="season-close" type="button" id="seasonClose" aria-label="Close greeting">&times;</button>'
                      f'<img src="{asset(g_src)}" alt="{g_alt}"></div></div>')
 
+    greet_slide = (f'<img class="hero-img hero-slide hero-greeting is-active" src="{asset(g_src)}" alt="{g_alt}" data-greeting fetchpriority="high">'
+                   if in_hero else "")
+    greet_bg = f'<div class="hero-greeting-bg" style="background-image:url({asset(g_src)})" aria-hidden="true"></div>' if in_hero else ""
+    hero = '<div class="hero-slides" data-interval="6000">' + greet_bg + greet_slide + "".join(
+        img_tag(x["image"], x.get("alt"), "hero-img hero-slide" + (" is-active" if i == 0 and not in_hero else ""), "100vw",
+                lazy=i > 0, extra=' fetchpriority="high"' if i == 0 and not in_hero else ' aria-hidden="true"')
+        for i, x in enumerate(slides)) + "</div>"
+
     def body():
-        return f"""<section class="hero">
-  {hero}
+        return f"""<section class="hero{' has-greeting is-greeting' if in_hero else ''}">
+  {hero}{'<noscript><style>.hero.is-greeting .hero-inner,.hero.is-greeting .hero-shade{opacity:1}.hero-greeting{display:none}</style></noscript>' if in_hero else ''}
   <div class="hero-shade"></div>
   <div class="wrap hero-inner">
     <div class="lockup">

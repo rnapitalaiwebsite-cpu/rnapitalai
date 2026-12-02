@@ -13,16 +13,26 @@
   var deck = document.querySelector(".hero-slides");
   if (deck) {
     var slides = deck.querySelectorAll(".hero-slide");
+    var hero = deck.closest(".hero");
     var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var every = parseInt(deck.getAttribute("data-interval"), 10) || 6000;
+    var show = function (n) {
+      slides.forEach(function (img, k) { img.classList.toggle("is-active", k === n); });
+      if (hero) hero.classList.toggle("is-greeting", slides[n].hasAttribute("data-greeting"));
+    };
     if (slides.length > 1 && !still) {
       var at = 0;
       slides.forEach(function (img) { img.loading = "eager"; });
-      setInterval(function () {
-        if (document.hidden) return;
-        slides[at].classList.remove("is-active");
-        at = (at + 1) % slides.length;
-        slides[at].classList.add("is-active");
-      }, parseInt(deck.getAttribute("data-interval"), 10) || 6000);
+      var next = function () {
+        // the greeting card stays up a little longer than the photos
+        setTimeout(function () {
+          if (!document.hidden) { at = (at + 1) % slides.length; show(at); }
+          next();
+        }, slides[at].hasAttribute("data-greeting") ? every + 3000 : every);
+      };
+      next();
+    } else if (slides.length > 1 && slides[0].hasAttribute("data-greeting")) {
+      show(1); // no slideshow (reduced motion): keep the headline readable on a photo
     }
   }
 

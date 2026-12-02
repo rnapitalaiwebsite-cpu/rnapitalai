@@ -389,3 +389,13 @@ address { font-style: normal; margin-bottom: 1em; }
   .season-modal { border-width: 2px; border-radius: 9px; }
   .season-close { top: 6px; right: 6px; width: 36px; height: 36px; font-size: 24px; }
 }
+
+/* Greeting card as a hero slide: shown whole (not cropped), with the hero text faded out while it is up */
+.hero-slide.hero-greeting { object-fit: contain; object-position: center; background: #0a2a55; }
+.hero-slide.hero-greeting.is-active { animation: none; }
+.hero-shade, .hero-inner { transition: opacity .9s ease; }
+.hero.is-greeting .hero-shade, .hero.is-greeting .hero-inner { opacity: 0; pointer-events: none; }
+@media (max-width: 760px) { .hero.has-greeting { min-height: 56vw; } }
+.hero-greeting-bg { position: absolute; inset: -40px; background-size: cover; background-position: center; filter: blur(28px) brightness(.7); opacity: 0; transition: opacity 1.4s ease; }
+.hero.is-greeting .hero-greeting-bg { opacity: 1; }
+.hero-slide.hero-greeting { background: transparent; }

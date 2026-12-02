@@ -110,6 +110,7 @@
     "show": true,
     "image": "/assets/img/uploads/r-napitalai-christmas-2026.gif",
     "alt": "Merry Christmas and a prosperous New Year from R. Napitalai Engineers",
-    "popup": true
+    "popup": false,
+    "in_hero": true
   }
 }
