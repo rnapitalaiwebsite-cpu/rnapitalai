@@ -376,6 +376,20 @@ def build_home():
                 lazy=i > 0, extra=' fetchpriority="high"' if i == 0 else ' aria-hidden="true"')
         for i, x in enumerate(slides)) + "</div>"
 
+    g = h.get("greeting") or {}
+    g_src = (g.get("image") or "").strip()
+    g_ok = bool(g.get("show")) and g_src and (re.match(r"^https?:", g_src) or (ROOT / "static" / g_src.lstrip("/")).is_file())
+    if g.get("show") and g_src and not g_ok:
+        print(f"  note: seasonal greeting is on but {g_src} is missing, so it is left off")
+    g_alt = esc(g.get("alt") or "Season's greetings from " + SET["brand_name"])
+    greeting = popup = ""
+    if g_ok:
+        greeting = f'<section class="season-banner" aria-label="Season\'s greeting"><img src="{asset(g_src)}" alt="{g_alt}" loading="eager"></section>'
+        if g.get("popup", True):
+            popup = (f'<div class="season-overlay" id="seasonOverlay" role="dialog" aria-modal="true" aria-label="Season\'s greeting" data-key="rnlGreeting:{esc(g_src)}">'
+                     f'<div class="season-modal"><button class="season-close" type="button" id="seasonClose" aria-label="Close greeting">&times;</button>'
+                     f'<img src="{asset(g_src)}" alt="{g_alt}"></div></div>')
+
     def body():
         return f"""<section class="hero">
   {hero}
@@ -390,6 +404,7 @@ def build_home():
     <div class="hero-actions"><a class="btn btn-accent" href="{link('/projects/')}">See our projects</a><a class="btn btn-ghost" href="{link('/contact/')}">Enquiries</a></div>
   </div>
 </section>
+{greeting}
 <section class="stats" aria-label="RNL at a glance"><div class="wrap stats-grid">{stats}</div></section>
 <section class="section"><div class="wrap split">
   <div>
@@ -419,7 +434,8 @@ def build_home():
   <h2 class="section-title">Trusted by clients across PNG</h2>
   <ul class="clients">{clients}</ul>
 </div></section>
-{cta()}"""
+{cta()}
+{popup}"""
     write("/", "", SET["description"], body, active="/", image=h["hero_image"])
 
 

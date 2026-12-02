@@ -105,5 +105,11 @@
       "image": "/assets/img/site/waterfront-harbour-view-1600.jpg",
       "alt": "Waterfront building works overlooking the harbour"
     }
-  ]
+  ],
+  "greeting": {
+    "show": true,
+    "image": "/assets/img/uploads/r-napitalai-christmas-2026.gif",
+    "alt": "Merry Christmas and a prosperous New Year from R. Napitalai Engineers",
+    "popup": true
+  }
 }

@@ -129,3 +129,30 @@
       .then(function () { button.disabled = false; });
   });
 })();
+
+/* Seasonal greeting popup: shows once per browser session, closes with ×, Esc or a click outside. */
+(function () {
+  var overlay = document.getElementById("seasonOverlay");
+  var closeBtn = document.getElementById("seasonClose");
+  if (!overlay || !closeBtn) return;
+  var key = overlay.getAttribute("data-key") || "rnlGreeting";
+  function close() {
+    overlay.classList.remove("is-open");
+    document.body.style.overflow = "";
+    try { sessionStorage.setItem(key, "1"); } catch (e) {}
+  }
+  closeBtn.addEventListener("click", close);
+  overlay.addEventListener("click", function (e) { if (e.target === overlay) close(); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && overlay.classList.contains("is-open")) close();
+  });
+  var seen = false;
+  try { seen = sessionStorage.getItem(key) === "1"; } catch (e) {}
+  if (!seen) {
+    setTimeout(function () {
+      overlay.classList.add("is-open");
+      document.body.style.overflow = "hidden";
+      closeBtn.focus();
+    }, 1200);
+  }
+})();
