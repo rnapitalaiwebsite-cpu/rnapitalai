@@ -1,0 +1,541 @@
+# Staff editing screen for napitalaiengineers.com (Pages CMS, app.pagescms.org).
+# RNL staff are invited by email and need no GitHub account. Every save publishes
+# the website automatically within 1–2 minutes.
+# Technical settings (form keys, analytics, web address) are deliberately left out:
+# Eyemagine changes those. "merge: true" keeps them safe when staff save a page.
+
+settings:
+  content:
+    merge: true
+
+media:
+  - name: images
+    label: Photos
+    input: static/assets/img/uploads
+    output: /assets/img/uploads
+    extensions: [jpg, jpeg, png, webp, gif]
+    rename: safe
+  - name: documents
+    label: Documents
+    input: static/assets/docs
+    output: /assets/docs
+    extensions: [pdf]
+    rename: safe
+
+content:
+  # ------------------------------------------------------------------ News
+  - name: news
+    label: News
+    type: collection
+    path: content/news
+    format: json
+    filename: "{primary}.json"
+    fields:
+      - name: title
+        label: Headline
+        type: string
+        required: true
+      - name: date
+        label: Date
+        type: date
+        required: true
+        options:
+          format: yyyy-MM-dd
+      - name: summary
+        label: Short summary
+        type: text
+        required: true
+        description: One or two sentences. Shown on the News page, and posted to Facebook and LinkedIn.
+      - name: image
+        label: Main photo
+        type: image
+        description: Landscape photo works best. Also used as the picture when the story is shared.
+        options:
+          media: images
+          maxsize: 5MB
+      - name: image_alt
+        label: What the photo shows
+        type: string
+      - name: body
+        label: Story
+        type: rich-text
+        options:
+          format: markdown
+          media: images
+      - name: slug
+        label: Web address (optional)
+        type: string
+        description: Leave blank and it is made from the headline. Lower-case letters, numbers and dashes only.
+        pattern:
+          regex: '^$|^[a-z0-9-]+$'
+          message: Lower-case letters, numbers and dashes only, e.g. new-wharf-handover
+
+  # ------------------------------------------------------------------ Projects
+  - name: projects
+    label: Projects
+    type: collection
+    path: content/projects
+    format: json
+    filename: "{primary}.json"
+    fields:
+      - name: title
+        label: Project name
+        type: string
+        required: true
+      - name: sector
+        label: Sector
+        type: select
+        required: true
+        options:
+          values: [Maritime, Telecommunications, Infrastructure, Remedial Works, Education, Buildings, Civil Works, Bridges]
+      - name: featured
+        label: Show on the home page
+        type: boolean
+        description: The first three featured projects appear on the home page.
+      - name: order
+        label: Display order
+        type: number
+        default: 10
+        description: Lower numbers show first.
+      - name: summary
+        label: Short summary
+        type: text
+        required: true
+        description: One or two sentences, shown on project cards and in Google.
+      - name: client
+        label: Client
+        type: string
+      - name: location
+        label: Location
+        type: string
+      - name: role
+        label: RNL's role
+        type: string
+      - name: value
+        label: Project value
+        type: string
+        description: Leave blank if the value should not be published.
+      - name: cover_image
+        label: Cover photo
+        type: image
+        options:
+          media: images
+          maxsize: 5MB
+      - name: cover_alt
+        label: What the cover photo shows
+        type: string
+      - name: gallery
+        label: Photo gallery
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{index}. {caption}"
+        fields:
+          - name: image
+            label: Photo
+            type: image
+            options:
+              media: images
+              maxsize: 5MB
+          - name: caption
+            label: Caption
+            type: string
+      - name: body
+        label: Project details
+        type: rich-text
+        options:
+          format: markdown
+          media: images
+      - name: slug
+        label: Web address (optional)
+        type: string
+        description: Leave blank and it is made from the project name. Do not change it after publishing.
+        pattern:
+          regex: '^$|^[a-z0-9-]+$'
+          message: Lower-case letters, numbers and dashes only
+
+  # ------------------------------------------------------------------ Team
+  - name: team
+    label: Team
+    type: collection
+    path: content/team
+    format: json
+    filename: "{primary}.json"
+    fields:
+      - name: name
+        label: Full name
+        type: string
+        required: true
+      - name: role
+        label: Job title
+        type: string
+        required: true
+      - name: group
+        label: Team section
+        type: select
+        required: true
+        default: Operations
+        options:
+          values: [Project management, Operations, Engineering, Drafting, Office]
+      - name: order
+        label: Display order
+        type: number
+        default: 10
+      - name: credentials
+        label: Qualifications
+        type: string
+      - name: photo
+        label: Photo
+        type: image
+        description: Square head-and-shoulders photo works best.
+        options:
+          media: images
+          maxsize: 5MB
+      - name: lead
+        label: Show as a lead profile (for example the Project Manager)
+        type: boolean
+      - name: bio
+        label: Short biography
+        type: rich-text
+        options:
+          format: markdown
+          media: false
+      - name: slug
+        label: Short id (optional)
+        type: string
+        description: Leave blank and it is made from the name.
+        pattern:
+          regex: '^$|^[a-z0-9-]+$'
+          message: Lower-case letters, numbers and dashes only
+
+  # ------------------------------------------------------------------ Services
+  - name: services
+    label: Services
+    type: collection
+    path: content/services
+    format: json
+    filename: "{primary}.json"
+    fields:
+      - name: title
+        label: Service name
+        type: string
+        required: true
+      - name: order
+        label: Display order
+        type: number
+      - name: summary
+        label: Summary
+        type: text
+      - name: points
+        label: What it covers
+        type: string
+        list: true
+      - name: image
+        label: Photo
+        type: image
+        options:
+          media: images
+          maxsize: 5MB
+      - name: image_alt
+        label: What the photo shows
+        type: string
+      - name: slug
+        label: Short id (optional)
+        type: string
+        description: Leave blank and it is made from the service name.
+        pattern:
+          regex: '^$|^[a-z0-9-]+$'
+          message: Lower-case letters, numbers and dashes only
+
+  # ------------------------------------------------------------------ Pages
+  - name: home
+    label: Home page
+    type: file
+    path: content/home.json
+    format: json
+    fields:
+      - name: greeting
+        label: Seasonal greeting (Christmas, New Year, Independence Day)
+        type: object
+        description: A greeting picture shown first in the top slideshow. Switch it off after the holiday.
+        fields:
+          - name: show
+            label: Show on the website
+            type: boolean
+          - name: in_hero
+            label: Show in the top slideshow (otherwise a banner under it)
+            type: boolean
+            default: true
+          - name: popup
+            label: Also show as a popup
+            type: boolean
+          - name: image
+            label: Greeting picture (GIF, JPG or PNG)
+            type: image
+            options:
+              media: images
+              maxsize: 3MB
+          - name: alt
+            label: What the picture says
+            type: string
+      - name: hero_title
+        label: Headline
+        type: string
+      - name: hero_text
+        label: Intro line
+        type: text
+      - name: hero_image
+        label: Main photo
+        type: image
+        options:
+          media: images
+      - name: hero_image_alt
+        label: What the main photo shows
+        type: string
+      - name: hero_slides
+        label: Slideshow photos
+        type: object
+        description: Photos that fade in turn at the top of the home page. Landscape photos; 3 to 5 is plenty.
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{index}. {alt}"
+        fields:
+          - name: image
+            label: Photo
+            type: image
+            options:
+              media: images
+              maxsize: 5MB
+          - name: alt
+            label: What the photo shows
+            type: string
+      - name: stats
+        label: Key figures
+        type: object
+        list: true
+        fields:
+          - name: value
+            label: Figure
+            type: string
+          - name: label
+            label: Label
+            type: string
+      - name: intro_eyebrow
+        label: Intro small heading
+        type: string
+      - name: intro_title
+        label: Intro heading
+        type: string
+      - name: intro_text
+        label: Intro text
+        type: text
+      - name: intro_image
+        label: Intro photo
+        type: image
+        options:
+          media: images
+      - name: intro_image_alt
+        label: What the intro photo shows
+        type: string
+      - name: why
+        label: Why RNL
+        type: object
+        list: true
+        fields:
+          - name: title
+            label: Heading
+            type: string
+          - name: text
+            label: Text
+            type: text
+      - name: clients
+        label: Clients
+        type: string
+        list: true
+      - name: gallery_title
+        label: Photo section heading
+        type: string
+      - name: gallery
+        label: Site photos
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{index}. {caption}"
+        fields:
+          - name: image
+            label: Photo
+            type: image
+            options:
+              media: images
+              maxsize: 5MB
+          - name: caption
+            label: Caption
+            type: string
+
+  - name: about
+    label: About page
+    type: file
+    path: content/about.json
+    format: json
+    fields:
+      - name: title
+        label: Heading
+        type: string
+      - name: lead
+        label: Intro line
+        type: text
+      - name: body
+        label: Main text
+        type: rich-text
+        options:
+          format: markdown
+          media: false
+      - name: image
+        label: Photo
+        type: image
+        options:
+          media: images
+      - name: image_alt
+        label: What the photo shows
+        type: string
+      - name: scope
+        label: Scope of work
+        type: string
+        list: true
+      - name: team_photo
+        label: Team photo
+        type: image
+        options:
+          media: images
+      - name: team_photo_caption
+        label: Team photo caption
+        type: string
+
+  - name: careers
+    label: Careers page
+    type: file
+    path: content/careers.json
+    format: json
+    fields:
+      - name: title
+        label: Heading
+        type: string
+      - name: lead
+        label: Intro line
+        type: text
+      - name: body
+        label: About working at RNL
+        type: rich-text
+        options:
+          format: markdown
+          media: false
+      - name: how_to_apply
+        label: How to apply
+        type: text
+        description: The main company email is shown under this text automatically.
+      - name: vacancies
+        label: Vacancies
+        type: object
+        description: Add a vacancy when a role opens and delete it when it closes.
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{index}. {title}"
+        fields:
+          - name: title
+            label: Job title
+            type: string
+            required: true
+          - name: location
+            label: Location
+            type: string
+          - name: type
+            label: Type
+            type: select
+            options:
+              values: [Full time, Part time, Contract, Graduate, Casual]
+          - name: closing_date
+            label: Closing date
+            type: date
+            default: ""
+            options:
+              format: yyyy-MM-dd
+          - name: summary
+            label: Short summary
+            type: text
+          - name: details
+            label: Full details
+            type: rich-text
+            options:
+              format: markdown
+              media: false
+
+  - name: settings
+    label: Contact details and offices
+    type: file
+    path: content/settings.json
+    format: json
+    fields:
+      - name: phone
+        label: Main phone
+        type: string
+      - name: email
+        label: Main email
+        type: string
+      - name: street_address
+        label: Street address
+        type: string
+      - name: postal_address
+        label: Postal address
+        type: string
+      - name: facebook
+        label: Facebook page link
+        type: string
+      - name: linkedin
+        label: LinkedIn page link
+        type: string
+      - name: company_profile
+        label: Company profile (PDF)
+        type: file
+        description: Shows a download button in the footer and on the About page.
+        options:
+          media: documents
+          maxsize: 10MB
+      - name: branches
+        label: Offices
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{name}"
+        fields:
+          - name: name
+            label: Town
+            type: string
+          - name: label
+            label: Label
+            type: string
+          - name: address
+            label: Address
+            type: string
+          - name: phone
+            label: Phone
+            type: string
+          - name: email
+            label: Email
+            type: string
+      - name: slogan
+        label: Slogan
+        type: string
+      - name: footer_blurb
+        label: Footer text
+        type: text
+      - name: cta_title
+        label: Enquiry banner heading
+        type: string
+      - name: cta_text
+        label: Enquiry banner text
+        type: text

@@ -21,19 +21,28 @@ This repository holds everything: the content, the site builder, the editing scr
 
 ## Editing the website (RNL staff)
 
-1. Go to **napitalaiengineers.com/admin/** (before launch: rnapitalaiwebsite-cpu.github.io/rnapitalai/admin/).
-2. Sign in. Each editor needs a free GitHub account added under the repository's Settings > Collaborators,
-   and a personal access token:
-   - GitHub > Settings > Developer settings > Personal access tokens > **Fine-grained tokens** > Generate new token.
-   - Repository access: **Only select repositories** > `rnapitalaiwebsite-cpu/rnapitalai`.
-   - Permissions: **Contents: Read and write** (Metadata: Read-only is added automatically). Expiry: 1 year.
-   - On the editor's sign-in screen, click the arrow next to **Sign In**, choose **Use Personal Access Token**, paste the token.
-     The browser remembers it, so this is done once per computer or phone.
-3. Pick a section (Projects, News, Team, Services, Careers, pages, company details), edit, upload photos, and click **Publish**.
-   The site updates in 2–3 minutes. Every change is kept in the repository history and can be undone.
+**Staff editor: Pages CMS (app.pagescms.org), free.** Staff are invited by email and do not
+need a GitHub account. The editor is set up in `.pages.yml` with simple forms for News,
+Projects, Team, Services, the Home, About and Careers pages, and Contact details and offices.
+Technical settings (form keys, analytics, web address) are left out on purpose.
 
-Optional: a "Sign in with GitHub" button instead of tokens. Deploy `oauth-worker/` to Cloudflare Workers (free),
-then set `base_url` in `static/admin/config.yml`.
+One-time setup (Eyemagine, signed in to GitHub as rnapitalaiwebsite-cpu):
+1. Open app.pagescms.org and sign in with GitHub.
+2. Install the Pages CMS GitHub app on the repository **rnapitalai** only.
+3. Open the project, go to **Collaborators**, choose **Invite collaborator**, and enter each
+   staff member's email address.
+
+Staff then open the link in their invitation email, sign in with that same email address,
+edit, and click **Save**. The live site updates within 1–2 minutes. To remove someone who
+leaves RNL, delete them from Collaborators.
+
+**Posting to Facebook and LinkedIn:** the site publishes a news feed at
+https://napitalaiengineers.com/news/feed.xml. A free Make.com scenario watches the feed and
+posts each new story to RNL's Facebook page (and LinkedIn page, once created). Until that is
+connected, staff use the Facebook and LinkedIn share buttons on each news post.
+
+**Backup editor (Eyemagine):** napitalaiengineers.com/admin (Sveltia CMS), signed in with a
+GitHub personal access token: fine-grained, repository rnapitalai only, Contents read and write.
 
 ## Go-live steps
 

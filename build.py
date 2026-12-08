@@ -40,7 +40,13 @@ def load(path):
 
 
 def load_folder(name, key="order"):
-    items = [load(p) for p in sorted((CONTENT / name).glob("*.json"))]
+    items = []
+    for p in sorted((CONTENT / name).glob("*.json")):
+        item = load(p)
+        # Staff editors may leave the web address blank: use the file name instead.
+        if not str(item.get("slug") or "").strip():
+            item["slug"] = re.sub(r"[^a-z0-9]+", "-", p.stem.lower()).strip("-")
+        items.append(item)
     return sorted(items, key=lambda x: (x.get(key) is None, x.get(key, 0)))
 
 
@@ -222,6 +228,7 @@ def head(title, description, path, image=None, noindex=False, og_type="website")
   <title>{esc(full_title)}</title>
   <meta name="description" content="{esc(description)}">
   <link rel="canonical" href="{esc(canonical)}">
+  <link rel="alternate" type="application/rss+xml" title="{esc(SET['brand_name'])} news" href="{esc(SITE_URL)}/news/feed.xml">
   <meta name="robots" content="{robots}">
   <meta name="theme-color" content="#014C73">{chr(10) + '  <meta name="google-site-verification" content="' + esc(gsc) + '">' if gsc else ''}
   <meta property="og:type" content="{og_type}">
@@ -796,6 +803,35 @@ def build_seo_files():
     robots = ("User-agent: *\nDisallow: /\n" if ARGS.staging
               else f"User-agent: *\nAllow: /\nDisallow: /admin/\n\nSitemap: {SITE_URL}/sitemap.xml\n")
     (OUT / "robots.txt").write_text(robots, encoding="utf-8")
+    build_news_feed()
+
+
+def build_news_feed():
+    """RSS feed of news posts. A free automation (Make.com) watches it and posts each new
+    story to RNL's Facebook and LinkedIn pages."""
+    from email.utils import format_datetime
+    def rfc822(d):
+        try:
+            day = dt.datetime.strptime(str(d)[:10], "%Y-%m-%d").replace(hour=9, tzinfo=dt.timezone(dt.timedelta(hours=10)))
+        except ValueError:
+            day = dt.datetime.now(dt.timezone.utc)
+        return format_datetime(day)
+    items = []
+    for n in NEWS[:20]:
+        url = f"{SITE_URL}/news/{n['slug']}/"
+        img = n.get("image") or ""
+        img_url = img if img.startswith("http") else (SITE_URL + img if img else "")
+        media = f'<media:content url="{esc(img_url)}" medium="image"/>' if img_url else ""
+        items.append(f"<item><title>{esc(n['title'])}</title><link>{esc(url)}</link><guid isPermaLink=\"true\">{esc(url)}</guid>"
+                     f"<pubDate>{rfc822(n.get('date'))}</pubDate><description>{esc(n.get('summary'))}</description>{media}</item>")
+    feed = ('<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/" xmlns:atom="http://www.w3.org/2005/Atom"><channel>'
+            f"<title>{esc(SET['brand_name'])} — News</title><link>{esc(SITE_URL)}/news/</link>"
+            f"<description>News and project updates from {esc(SET['site_name'])}.</description><language>en</language>"
+            f'<atom:link href="{esc(SITE_URL)}/news/feed.xml" rel="self" type="application/rss+xml"/>'
+            + "".join(items) + "</channel></rss>\n")
+    (OUT / "news").mkdir(parents=True, exist_ok=True)
+    (OUT / "news" / "feed.xml").write_text(feed, encoding="utf-8")
 
 
 def main():
